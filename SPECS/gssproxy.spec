@@ -1,6 +1,6 @@
 Name:		gssproxy
 Version:	0.3.0
-Release:	0%{?dist}
+Release:	9%{?dist}
 Summary:	GSSAPI Proxy
 
 Group:		System Environment/Libraries
@@ -8,6 +8,14 @@ License:	MIT
 URL:		http://fedorahosted.org/gss-proxy
 Source0:	http://fedorahosted.org/released/gss-proxy/%{name}-%{version}.tar.gz
 BuildRoot:	%(mktemp -ud %{_tmppath}/%{name}-%{version}-%{release}-XXXXXX)
+Patch0:		gssproxy-0.3.0-gss_init_sec_context.patch
+Patch1:		gssproxy-0.3.0-gss_inquire_cred_by_mech.patch
+Patch2:		gssproxy-0.3.0-continuations.patch
+Patch3:		gssproxy-0.3.0-flags_handling.patch
+Patch4:		gssproxy-0.3.1-secure_getenv.patch
+Patch5:		gssproxy-0.3.1-strerror_r.patch
+Patch6:		gssproxy-0.3.1-nfsd_startup.patch
+Patch7:		gssproxy-0.3.1-deadlock_fix.patch
 
 %global servicename gssproxy
 %global pubconfpath %{_sysconfdir}/gssproxy
@@ -51,6 +59,15 @@ A proxy for GSSAPI credential handling
 
 %prep
 %setup -q
+
+%patch0 -p2 -b .gss_init_sec_context
+%patch1 -p2 -b .gss_inquire_cred_by_mech
+%patch2 -p2 -b .continuations
+%patch3 -p2 -b .flags_handling
+%patch4 -p2 -b .secure_getenv
+%patch5 -p2 -b .strerror_r
+%patch6 -p2 -b .nfsd_startup
+%patch7 -p2 -b .deadlock_fix
 
 %build
 autoreconf -f -i
@@ -103,6 +120,48 @@ rm -rf %{buildroot}
 %systemd_postun_with_restart gssproxy.service
 
 %changelog
+* Wed Mar 12 2014 Guenther Deschner <gdeschner@redhat.com> 0.3.0-9
+- Fix potential mutex deadlock
+- resolves: #1075268
+
+* Fri Jan 24 2014 Daniel Mach <dmach@redhat.com> - 0.3.0-8
+- Mass rebuild 2014-01-24
+
+* Thu Jan 16 2014 Guenther Deschner <gdeschner@redhat.com> 0.3.0-7
+- Fix nfsd startup
+- resolves: https://fedorahosted.org/gss-proxy/ticket/114
+- resolves: #1053710
+
+* Fri Dec 27 2013 Daniel Mach <dmach@redhat.com> - 0.3.0-6
+- Mass rebuild 2013-12-27
+
+* Tue Dec 17 2013 Guenther Deschner <gdeschner@redhat.com> 0.3.0-5
+- Fix flags handling.
+- resolves: https://fedorahosted.org/gss-proxy/ticket/112
+- related: #1031710
+
+* Wed Nov 27 2013 Guenther Deschner <gdeschner@redhat.com> 0.3.0-4
+- Use secure_getenv
+- resolves: https://fedorahosted.org/gss-proxy/ticket/110
+- resolves: #1032684
+- Use strerror_r instead of strerror
+- resolves: https://fedorahosted.org/gss-proxy/ticket/111
+- resolves: #1033350
+
+* Tue Nov 19 2013 Guenther Deschner <gdeschner@redhat.com> 0.3.0-3
+- Fix flags handling in gss_init_sec_context()
+- resolves: https://fedorahosted.org/gss-proxy/ticket/106
+- resolves: #1031713
+- Fix OID handling in gss_inquire_cred_by_mech()
+- resolves: https://fedorahosted.org/gss-proxy/ticket/107
+- resolves: #1031712
+- Fix continuation processing for not yet fully established contexts.
+- resolves: https://fedorahosted.org/gss-proxy/ticket/108
+- resolves: #1031711
+- Add flags filtering and flags enforcing.
+- resolves: https://fedorahosted.org/gss-proxy/ticket/109
+- resolves: #1031710
+
 * Wed Oct 23 2013 Guenther Deschner <gdeschner@redhat.com> 0.3.0-0
 - New upstream release 0.3.0:
   * Add support for impersonation (depends on s4u2self/s4u2proxy on the KDC)
