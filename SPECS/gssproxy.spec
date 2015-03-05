@@ -1,6 +1,6 @@
 Name:		gssproxy
 Version:	0.3.0
-Release:	9%{?dist}
+Release:	10%{?dist}
 Summary:	GSSAPI Proxy
 
 Group:		System Environment/Libraries
@@ -16,6 +16,7 @@ Patch4:		gssproxy-0.3.1-secure_getenv.patch
 Patch5:		gssproxy-0.3.1-strerror_r.patch
 Patch6:		gssproxy-0.3.1-nfsd_startup.patch
 Patch7:		gssproxy-0.3.1-deadlock_fix.patch
+Patch8:		gssproxy-0.3.0-inquire-context.patch
 
 %global servicename gssproxy
 %global pubconfpath %{_sysconfdir}/gssproxy
@@ -68,6 +69,7 @@ A proxy for GSSAPI credential handling
 %patch5 -p2 -b .strerror_r
 %patch6 -p2 -b .nfsd_startup
 %patch7 -p2 -b .deadlock_fix
+%patch8 -p2 -b .inq_context
 
 %build
 autoreconf -f -i
@@ -120,6 +122,10 @@ rm -rf %{buildroot}
 %systemd_postun_with_restart gssproxy.service
 
 %changelog
+* Fri Jan 23 2015 Simo Sorce <ssorce@redhat.com> 0.3.0-10
+- Fix crash bug affecting updated rpc.gssd
+- resolves: #1184531
+
 * Wed Mar 12 2014 Guenther Deschner <gdeschner@redhat.com> 0.3.0-9
 - Fix potential mutex deadlock
 - resolves: #1075268
