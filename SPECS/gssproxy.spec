@@ -1,6 +1,6 @@
 Name:		gssproxy
-Version:	0.3.0
-Release:	10%{?dist}
+Version:	0.4.1
+Release:	7%{?dist}
 Summary:	GSSAPI Proxy
 
 Group:		System Environment/Libraries
@@ -8,25 +8,21 @@ License:	MIT
 URL:		http://fedorahosted.org/gss-proxy
 Source0:	http://fedorahosted.org/released/gss-proxy/%{name}-%{version}.tar.gz
 BuildRoot:	%(mktemp -ud %{_tmppath}/%{name}-%{version}-%{release}-XXXXXX)
-Patch0:		gssproxy-0.3.0-gss_init_sec_context.patch
-Patch1:		gssproxy-0.3.0-gss_inquire_cred_by_mech.patch
-Patch2:		gssproxy-0.3.0-continuations.patch
-Patch3:		gssproxy-0.3.0-flags_handling.patch
-Patch4:		gssproxy-0.3.1-secure_getenv.patch
-Patch5:		gssproxy-0.3.1-strerror_r.patch
-Patch6:		gssproxy-0.3.1-nfsd_startup.patch
-Patch7:		gssproxy-0.3.1-deadlock_fix.patch
-Patch8:		gssproxy-0.3.0-inquire-context.patch
 
 %global servicename gssproxy
 %global pubconfpath %{_sysconfdir}/gssproxy
 %global gpstatedir %{_localstatedir}/lib/gssproxy
 
 ### Patches ###
+Patch1: gssproxy_ticket_140_0001-bug-140-Remove-fno-strict-aliasing.patch
+Patch2: gssproxy_ticket_147_0001-Add-PIE-and-RELRO-compiler-flags-for-hardening.patch
+Patch3: gssproxy_ticket_145_130-Set-default-rcache.patch
+Patch4: gssproxy_ticket_143_workaround_Service-HTTP.patch
+Patch5: 0001-Correct-handling-of-EINTR-on-read-write.patch
 
 ### Dependencies ###
 
-Requires: krb5-libs >= 1.11.3-27
+Requires: krb5-libs >= 1.12.0
 Requires: keyutils-libs
 Requires: libverto-tevent
 Requires(post): systemd-units
@@ -37,64 +33,62 @@ Requires(postun): systemd-units
 
 BuildRequires: autoconf
 BuildRequires: automake
-BuildRequires: libtool
-BuildRequires: m4
-BuildRequires: libxslt
-BuildRequires: libxml2
+BuildRequires: coreutils
 BuildRequires: docbook-style-xsl
 BuildRequires: doxygen
-BuildRequires: gettext-devel
-BuildRequires: pkgconfig
-BuildRequires: krb5-devel >= 1.11.3-27
-BuildRequires: libselinux-devel
-BuildRequires: keyutils-libs-devel
-BuildRequires: libini_config-devel >= 1.0.0.1
-BuildRequires: libverto-devel
-BuildRequires: popt-devel
 BuildRequires: findutils
+BuildRequires: gettext-devel
+BuildRequires: keyutils-libs-devel
+BuildRequires: krb5-devel >= 1.12.0
+BuildRequires: libini_config-devel >= 1.0.0.1
+BuildRequires: libselinux-devel
+BuildRequires: libtool
+BuildRequires: libverto-devel
+BuildRequires: libxml2
+BuildRequires: libxslt
+BuildRequires: m4
+BuildRequires: pkgconfig
+BuildRequires: popt-devel
+BuildRequires: sed
 BuildRequires: systemd-units
 
 
 %description
 A proxy for GSSAPI credential handling
 
+
 %prep
 %setup -q
 
-%patch0 -p2 -b .gss_init_sec_context
-%patch1 -p2 -b .gss_inquire_cred_by_mech
-%patch2 -p2 -b .continuations
-%patch3 -p2 -b .flags_handling
-%patch4 -p2 -b .secure_getenv
-%patch5 -p2 -b .strerror_r
-%patch6 -p2 -b .nfsd_startup
-%patch7 -p2 -b .deadlock_fix
-%patch8 -p2 -b .inq_context
+%patch1 -p2 -b .gssproxy_ticket_140_0001-bug-140-remove-fno-strict-aliasing
+%patch2 -p2 -b .gssproxy_ticket_147_0001-add-pie-and-relro-compiler-flags-for-hardening
+%patch3 -p2 -b .gssproxy_ticket_145_130-set-default-rcache
+%patch4 -p2 -b .gssproxy_ticket_143_workaround_service-http
+%patch5 -p2 -b .gssproxy_EINTR_loop_fix
 
 %build
 autoreconf -f -i
 %configure \
     --with-pubconf-path=%{pubconfpath} \
-    --with-init-dir=%{_initrddir} \
+    --with-initscript=systemd \
     --disable-static \
     --disable-rpath \
     --with-gpp-default-behavior=REMOTE_FIRST
-
 make %{?_smp_mflags} all
 make test_proxymech
 
 %install
-rm -rf %{buildroot}
+rm -rf -- "%{buildroot}"
 make install DESTDIR=%{buildroot}
-rm -f %{buildroot}%{_libdir}/gssproxy/proxymech.la
+rm -f -- %{buildroot}%{_libdir}/gssproxy/proxymech.la
 install -d -m755 %{buildroot}%{_sysconfdir}/gssproxy
-install -d -m755 %{buildroot}%{_unitdir}
 install -m644 examples/gssproxy.conf %{buildroot}%{_sysconfdir}/gssproxy/gssproxy.conf
-install -m644 examples/mech %{buildroot}%{_sysconfdir}/gss/mech
-install -m644 systemd/gssproxy.service %{buildroot}%{_unitdir}/gssproxy.service
+mkdir -p %{buildroot}%{_sysconfdir}/gss/mech.d
+install -m644 examples/mech %{buildroot}%{_sysconfdir}/gss/mech.d/gssproxy.conf
+mkdir -p %{buildroot}/var/lib/gssproxy/rcache
 
 %clean
-rm -rf %{buildroot}
+rm -rf -- "%{buildroot}"
 
 
 %files
@@ -106,22 +100,82 @@ rm -rf %{buildroot}
 %attr(755,root,root) %dir %{gpstatedir}
 %attr(700,root,root) %dir %{gpstatedir}/clients
 %attr(0600,root,root) %config(noreplace) /%{_sysconfdir}/gssproxy/gssproxy.conf
-%attr(0644,root,root) %config(noreplace) /%{_sysconfdir}/gss/mech
+%attr(0644,root,root) %config(noreplace) /%{_sysconfdir}/gss/mech.d/gssproxy.conf
+%attr(700,root,root) %dir /var/lib/gssproxy/rcache
 %{_libdir}/gssproxy/proxymech.so
 %{_mandir}/man5/gssproxy.conf.5*
 %{_mandir}/man8/gssproxy.8*
 %{_mandir}/man8/gssproxy-mech.8*
 
+
 %post
 %systemd_post gssproxy.service
+
 
 %preun
 %systemd_preun gssproxy.service
 
+
 %postun
 %systemd_postun_with_restart gssproxy.service
 
+
 %changelog
+* Tue Sep 29 2015 Simo Sorce <simo@redhat.com> 0.4.1-7
+- Fix loop cause by imporper EINTR handling
+- resolves: #1266564
+
+* Mon Aug 24 2015 Roland Mainz <rmainz@redhat.com> 0.4.1-6
+- Remove extra whitespaces from #1208640/#1194299 patches
+- spec file cleanup
+related: #1208640 #1194299
+
+* Wed Aug 19 2015 Robbie Harwood <rharwood@redhat.com> 0.4.1-5
+- Carry service/HTTP default conf section
+- resolves: #1208640
+
+* Wed Aug 19 2015 Robbie Harwood <rharwood@redhat.com> 0.4.1-4
+- Set default rcache location patch
+- resolves: #1194299
+
+* Mon Jul 13 2015 Roland Mainz <rmainz@redhat.com> 0.4.1-3
+- Bug #1213852 ("[gssproxy] NFS clients cannot mount with
+  sec=krb5 if the NFS server is running gssproxy") was
+  fixed by the rebase to 0.4.1 in bug ("[RFE] Rebase
+  gssproxy to the latest to match expectations of other
+  projects").
+  Note that the same bug was also fixed in the kernel with
+  "9507271 svcrpc: fix potential GSSX_ACCEPT_SEC_CONTEXT
+  decoding failures" (see
+  https://bugzilla.redhat.com/show_bug.cgi?id=1213852#c2
+  and RH Bug #1120860 ("[NFS] NFS clients cannot mount with
+  sec=krb5 if the NFS server is running gssproxy")) to
+  handle various corner cases not covered by gssproxy,
+  for example individual krb5 ticket fields exceeding
+  the kernel's buffer size.
+
+* Thu Jul 9 2015 Roland Mainz <rmainz@redhat.com> 0.4.1-2
+- The following bugs have been fixed by the rebase to 0.4.1
+  in bug ("[RFE] Rebase gssproxy to the latest to match
+  expectations of other projects"):
+  - Bug #1196371 ("rpc.gssd segfaults in gssproxy (proxymech.so)")
+    Upstream tickets { #137, #144 }
+  - Bug #1053730 ("KrbLocalUserMapping does not work with
+    Apache & GSS-Proxy")
+    Upstream ticket #101
+  - Bug #1168962 ("gssproxy is not working with httpd on ppc64 and s390x")
+    Upstream ticket #146
+
+* Thu Jul 9 2015 Roland Mainz <rmainz@redhat.com> 0.4.1-1
+- Add patch to remove -fno-strict-aliasing (gssproxy ticket #140,
+  a dependicy for the fix for bug #1092515 (see below))
+- Add patch to fix bug #1092515 ("gssproxy - PIE and RELRO check")
+
+* Fri Jun 5 2015 Roland Mainz <rmainz@redhat.com> 0.4.1-0
+- Rebase gssproxy to 0.4.1 per bug #1132389 ("[RFE] Rebase
+  gssproxy to the latest to match expectations of other
+  projects").
+
 * Fri Jan 23 2015 Simo Sorce <ssorce@redhat.com> 0.3.0-10
 - Fix crash bug affecting updated rpc.gssd
 - resolves: #1184531
