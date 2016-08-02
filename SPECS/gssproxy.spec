@@ -1,6 +1,6 @@
 Name:		gssproxy
 Version:	0.4.1
-Release:	7%{?dist}
+Release:	8%{?dist}
 Summary:	GSSAPI Proxy
 
 Group:		System Environment/Libraries
@@ -19,6 +19,7 @@ Patch2: gssproxy_ticket_147_0001-Add-PIE-and-RELRO-compiler-flags-for-hardening.
 Patch3: gssproxy_ticket_145_130-Set-default-rcache.patch
 Patch4: gssproxy_ticket_143_workaround_Service-HTTP.patch
 Patch5: 0001-Correct-handling-of-EINTR-on-read-write.patch
+Patch8: gssproxy-0.5.1-socket_permission_checking.patch
 
 ### Dependencies ###
 
@@ -65,6 +66,7 @@ A proxy for GSSAPI credential handling
 %patch3 -p2 -b .gssproxy_ticket_145_130-set-default-rcache
 %patch4 -p2 -b .gssproxy_ticket_143_workaround_service-http
 %patch5 -p2 -b .gssproxy_EINTR_loop_fix
+%patch8 -p2 -b .socket_permission_checking
 
 %build
 autoreconf -f -i
@@ -121,6 +123,10 @@ rm -rf -- "%{buildroot}"
 
 
 %changelog
+* Tue Jun 07 2016 Robbie Harwood <rharwood@redhat.com> 0.4.1-8
+- Re-open socket in mechglue if client forks/changes privilege
+- Resolves: #1351318
+
 * Tue Sep 29 2015 Simo Sorce <simo@redhat.com> 0.4.1-7
 - Fix loop cause by imporper EINTR handling
 - resolves: #1266564
