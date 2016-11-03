@@ -1,6 +1,6 @@
 Name:		gssproxy
 Version:	0.4.1
-Release:	8%{?dist}
+Release:	13%{?dist}
 Summary:	GSSAPI Proxy
 
 Group:		System Environment/Libraries
@@ -15,11 +15,13 @@ BuildRoot:	%(mktemp -ud %{_tmppath}/%{name}-%{version}-%{release}-XXXXXX)
 
 ### Patches ###
 Patch1: gssproxy_ticket_140_0001-bug-140-Remove-fno-strict-aliasing.patch
-Patch2: gssproxy_ticket_147_0001-Add-PIE-and-RELRO-compiler-flags-for-hardening.patch
 Patch3: gssproxy_ticket_145_130-Set-default-rcache.patch
 Patch4: gssproxy_ticket_143_workaround_Service-HTTP.patch
 Patch5: 0001-Correct-handling-of-EINTR-on-read-write.patch
+Patch6: krb5-1.14-inquire_context_no_name.patch
+Patch7: krb5-1.14-inquire_attrs_accept_null.patch
 Patch8: gssproxy-0.5.1-socket_permission_checking.patch
+Patch9: gssproxy_ticket_155-krb5_principal.patch
 
 ### Dependencies ###
 
@@ -62,11 +64,13 @@ A proxy for GSSAPI credential handling
 %setup -q
 
 %patch1 -p2 -b .gssproxy_ticket_140_0001-bug-140-remove-fno-strict-aliasing
-%patch2 -p2 -b .gssproxy_ticket_147_0001-add-pie-and-relro-compiler-flags-for-hardening
 %patch3 -p2 -b .gssproxy_ticket_145_130-set-default-rcache
 %patch4 -p2 -b .gssproxy_ticket_143_workaround_service-http
 %patch5 -p2 -b .gssproxy_EINTR_loop_fix
+%patch6 -p2 -b .inquire_context_no_name
+%patch7 -p2 -b .inquire_attrs_accept_null
 %patch8 -p2 -b .socket_permission_checking
+%patch9 -p2 -b .gssproxy_ticket_155-krb5_principal.patch
 
 %build
 autoreconf -f -i
@@ -75,7 +79,9 @@ autoreconf -f -i
     --with-initscript=systemd \
     --disable-static \
     --disable-rpath \
-    --with-gpp-default-behavior=REMOTE_FIRST
+    --with-gpp-default-behavior=REMOTE_FIRST \
+    CFLAGS="$CFLAGS -fPIE -fstack-protector-all" \
+    LDFLAGS="$LDFLAGS -fPIE -pie -Wl,-z,now"
 make %{?_smp_mflags} all
 make test_proxymech
 
@@ -123,9 +129,29 @@ rm -rf -- "%{buildroot}"
 
 
 %changelog
-* Tue Jun 07 2016 Robbie Harwood <rharwood@redhat.com> 0.4.1-8
+* Tue Sep 06 2016 Robbie Harwood <rharwood@redhat.com> 0.4.1-13
+- Third try is the charm
+- Resolves: #1092515
+
+* Tue Sep 06 2016 Robbie Harwood <rharwood@redhat.com> 0.4.1-12
+- Restore _FORTIFY_SOURCE behavior
+- Resolves: #1092515
+
+* Tue Sep 06 2016 Robbie Harwood <rharwood@redhat.com> 0.4.1-11
+- Actually harden build with PIE and RELRO
+- Resolves: #1092515
+
+* Fri Jun 10 2016 Robbie Harwood <rharwood@redhat.com> 0.4.1-10
+- Fix behavior with multiple keys in a keytab
+- Resolves: #1285012
+
+* Tue Jun 07 2016 Robbie Harwood <rharwood@redhat.com> 0.4.1-9
 - Re-open socket in mechglue if client forks/changes privilege
-- Resolves: #1351318
+- Resolves: #1340259
+
+* Wed Mar 30 2016 Robbie Harwood <rharwood@redhat.com> 0.4.1-8
+- Make GSS-Proxy work with krb5-1.14
+- resolves: #1292487
 
 * Tue Sep 29 2015 Simo Sorce <simo@redhat.com> 0.4.1-7
 - Fix loop cause by imporper EINTR handling
