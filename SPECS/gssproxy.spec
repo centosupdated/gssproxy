@@ -1,12 +1,12 @@
 Name:		gssproxy
-Version:	0.4.1
-Release:	13%{?dist}
+Version:	0.7.0
+Release:	4%{?dist}
 Summary:	GSSAPI Proxy
 
 Group:		System Environment/Libraries
 License:	MIT
-URL:		http://fedorahosted.org/gss-proxy
-Source0:	http://fedorahosted.org/released/gss-proxy/%{name}-%{version}.tar.gz
+URL:		https://pagure.io/gssproxy
+Source0:	https://releases.pagure.org/gssproxy/gssproxy-%{version}.tar.gz
 BuildRoot:	%(mktemp -ud %{_tmppath}/%{name}-%{version}-%{release}-XXXXXX)
 
 %global servicename gssproxy
@@ -14,20 +14,16 @@ BuildRoot:	%(mktemp -ud %{_tmppath}/%{name}-%{version}-%{release}-XXXXXX)
 %global gpstatedir %{_localstatedir}/lib/gssproxy
 
 ### Patches ###
-Patch1: gssproxy_ticket_140_0001-bug-140-Remove-fno-strict-aliasing.patch
-Patch3: gssproxy_ticket_145_130-Set-default-rcache.patch
-Patch4: gssproxy_ticket_143_workaround_Service-HTTP.patch
-Patch5: 0001-Correct-handling-of-EINTR-on-read-write.patch
-Patch6: krb5-1.14-inquire_context_no_name.patch
-Patch7: krb5-1.14-inquire_attrs_accept_null.patch
-Patch8: gssproxy-0.5.1-socket_permission_checking.patch
-Patch9: gssproxy_ticket_155-krb5_principal.patch
+Patch0: Properly-renew-expired-credentials.patch
+Patch1: Change-impersonator-check-code.patch
+Patch2: Allow-connection-to-self-when-impersonator-set.patch
+Patch3: Make-proc-file-failure-loud-but-nonfatal.patch
 
 ### Dependencies ###
 
-Requires: krb5-libs >= 1.12.0
+Requires: krb5-libs >= 1.15
 Requires: keyutils-libs
-Requires: libverto-tevent
+Requires: libverto-module-base
 Requires(post): systemd-units
 Requires(preun): systemd-units
 Requires(postun): systemd-units
@@ -42,7 +38,7 @@ BuildRequires: doxygen
 BuildRequires: findutils
 BuildRequires: gettext-devel
 BuildRequires: keyutils-libs-devel
-BuildRequires: krb5-devel >= 1.12.0
+BuildRequires: krb5-devel >= 1.15
 BuildRequires: libini_config-devel >= 1.0.0.1
 BuildRequires: libselinux-devel
 BuildRequires: libtool
@@ -62,15 +58,10 @@ A proxy for GSSAPI credential handling
 
 %prep
 %setup -q
-
-%patch1 -p2 -b .gssproxy_ticket_140_0001-bug-140-remove-fno-strict-aliasing
-%patch3 -p2 -b .gssproxy_ticket_145_130-set-default-rcache
-%patch4 -p2 -b .gssproxy_ticket_143_workaround_service-http
-%patch5 -p2 -b .gssproxy_EINTR_loop_fix
-%patch6 -p2 -b .inquire_context_no_name
-%patch7 -p2 -b .inquire_attrs_accept_null
-%patch8 -p2 -b .socket_permission_checking
-%patch9 -p2 -b .gssproxy_ticket_155-krb5_principal.patch
+%patch0 -p2 -b .Properly-renew-expired-credentials
+%patch1 -p2 -b .Change-impersonator-check-code
+%patch2 -p2 -b .Allow-connection-to-self-when-impersonator-set
+%patch3 -p2 -b .Make-proc-file-failure-loud-but-nonfatal
 
 %build
 autoreconf -f -i
@@ -91,6 +82,7 @@ make install DESTDIR=%{buildroot}
 rm -f -- %{buildroot}%{_libdir}/gssproxy/proxymech.la
 install -d -m755 %{buildroot}%{_sysconfdir}/gssproxy
 install -m644 examples/gssproxy.conf %{buildroot}%{_sysconfdir}/gssproxy/gssproxy.conf
+install -m644 examples/99-nfs-client.conf %{buildroot}%{_sysconfdir}/gssproxy/99-nfs-client.conf
 mkdir -p %{buildroot}%{_sysconfdir}/gss/mech.d
 install -m644 examples/mech %{buildroot}%{_sysconfdir}/gss/mech.d/gssproxy.conf
 mkdir -p %{buildroot}/var/lib/gssproxy/rcache
@@ -108,6 +100,7 @@ rm -rf -- "%{buildroot}"
 %attr(755,root,root) %dir %{gpstatedir}
 %attr(700,root,root) %dir %{gpstatedir}/clients
 %attr(0600,root,root) %config(noreplace) /%{_sysconfdir}/gssproxy/gssproxy.conf
+%attr(0600,root,root) %config(noreplace) /%{_sysconfdir}/gssproxy/99-nfs-client.conf
 %attr(0644,root,root) %config(noreplace) /%{_sysconfdir}/gss/mech.d/gssproxy.conf
 %attr(700,root,root) %dir /var/lib/gssproxy/rcache
 %{_libdir}/gssproxy/proxymech.so
@@ -129,6 +122,47 @@ rm -rf -- "%{buildroot}"
 
 
 %changelog
+* Wed May 31 2017 Robbie Harwood <rharwood@redhat.com> 0.7.0-4
+- Make proc file failure loud but nonfatal
+- Resolves: #1449238
+
+* Tue Mar 28 2017 Robbie Harwood <rharwood@redhat.com> 0.7.0-3
+- Stop shipping NFS server snippet (nfs-utils takes it instead)
+- Resolves: #1379836
+
+* Tue Mar 14 2017 Robbie Harwood <rharwood@redhat.com> 0.7.0-2
+- Fix credential handling with mod_auth_gssapi that we broke
+- Resolves: #1379836
+
+* Fri Mar 10 2017 Robbie Harwood <rharwood@redhat.com> 0.7.0-1
+- New upstream version - 0.7.0
+- Resolves: #1379836
+
+* Tue Feb 28 2017 Robbie Harwood <rharwood@redhat.com> 0.6.2-4
+- Include fixes for NULL-termination
+- Resolves: #1379836
+
+* Thu Feb 23 2017 Robbie Harwood <rharwod@redhat.com> 0.6.2-3
+- Document debug_level option
+- Resolves: #1379836
+
+* Tue Feb 21 2017 Robbie Harwood <rharwood@redhat.com> 0.6.2-2
+- Enable running the test suite
+- Resolves: #1379836
+
+* Thu Feb 16 2017 Robbie Harwood <rharwood@redhat.com> 0.6.2-1
+- Rebase to latest version since we have krb5-1.15
+- Resolves: #1379836
+- Resolves: #1344518
+- Resolves: #1366782
+- Resolves: #1379005
+- Resolves: #1379482
+- Resolves: #1379616
+- Resolves: #1380490
+- Resolves: #1378600
+- Resolves: #1285012
+- Resolves: #1333813
+
 * Tue Sep 06 2016 Robbie Harwood <rharwood@redhat.com> 0.4.1-13
 - Third try is the charm
 - Resolves: #1092515
