@@ -1,6 +1,6 @@
 Name:		gssproxy
 Version:	0.7.0
-Release:	21%{?dist}
+Release:	21%{?dist}.0.1
 Summary:	GSSAPI Proxy
 
 Group:		System Environment/Libraries
@@ -52,6 +52,8 @@ Patch35: Don-t-leak-mech_type-when-CONTINUE_NEEDED-from-init_.patch
 Patch36: Always-use-the-encype-we-selected.patch
 Patch37: Clarify-debug-and-debug_level-in-man-pages.patch
 Patch38: Always-choose-highest-requested-debug-level.patch
+
+Patch9999: 9999-fasttrack-attempt-fix-1699331.patch
 
 ### Dependencies ###
 
@@ -137,6 +139,8 @@ A proxy for GSSAPI credential handling
 %patch37 -p2 -b .Clarify-debug-and-debug_level-in-man-pages
 %patch38 -p2 -b .Always-choose-highest-requested-debug-level
 
+%patch9999 -p1 -b fasttrack
+
 %build
 autoreconf -f -i
 %configure \
@@ -196,6 +200,9 @@ rm -rf -- "%{buildroot}"
 
 
 %changelog
+* Sat May 04 2019 Pablo Greco <pablo@fliagreco.com.ar> 0.7.0-21.0.1
+- Fasttrack version to resolve #1699331
+
 * Fri Jun 08 2018 Robbie Harwood <rharwood@redhat.com> 0.7.0-21
 - Always choose highest requested debug level
 - Resolves: #1505741
