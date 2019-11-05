@@ -1,7 +1,7 @@
 Name:		gssproxy
 
 Version:	0.8.0
-Release:	5%{?dist}
+Release:	14%{?dist}
 Summary:	GSSAPI Proxy
 
 Group:		System Environment/Libraries
@@ -17,6 +17,15 @@ Source0:	https://releases.pagure.org/%{name}/%{name}-%{version}.tar.gz
 Patch0: Always-use-the-encype-we-selected.patch
 Patch1: Clarify-debug-and-debug_level-in-man-pages.patch
 Patch2: Always-choose-highest-requested-debug-level.patch
+Patch3: Use-pthread-keys-for-thread-local-storage.patch
+Patch4: Close-epoll-fd-within-the-lock.patch
+Patch5: Add-a-safety-timeout-to-epoll.patch
+Patch7: Update-NFS-service-name-in-systemd-unit.patch
+Patch8: Always-initialize-out-cred-in-gp_import_gssx_cred.patch
+Patch9: Handle-gss_import_cred-failure-when-importing-gssx-c.patch
+Patch10: Include-length-when-using-krb5_c_decrypt.patch
+Patch11: Change-the-way-we-handle-encrypted-buffers.patch
+Patch12: Avoid-uninitialized-free-when-allocating-buffers.patch
 
 ### Dependencies ###
 Requires: krb5-libs >= 1.12.0
@@ -35,22 +44,23 @@ Conflicts: selinux-policy < 3.13.1-283.5
 ### Build Dependencies ###
 BuildRequires: autoconf
 BuildRequires: automake
-BuildRequires: libtool
-BuildRequires: m4
-BuildRequires: libxslt
-BuildRequires: libxml2
 BuildRequires: docbook-style-xsl
 BuildRequires: doxygen
-BuildRequires: gettext-devel
-BuildRequires: pkgconfig
-BuildRequires: krb5-devel >= 1.12.0
-BuildRequires: libselinux-devel
-BuildRequires: keyutils-libs-devel
-BuildRequires: libini_config-devel >= 1.2.0
-BuildRequires: libverto-devel
-BuildRequires: popt-devel
 BuildRequires: findutils
+BuildRequires: gettext-devel
+BuildRequires: keyutils-libs-devel
+BuildRequires: krb5-devel >= 1.12.0
+BuildRequires: libini_config-devel >= 1.2.0
+BuildRequires: libselinux-devel
+BuildRequires: libtool
+BuildRequires: libverto-devel
+BuildRequires: libxml2
+BuildRequires: libxslt
+BuildRequires: m4
+BuildRequires: pkgconfig
+BuildRequires: popt-devel
 BuildRequires: systemd-units
+
 BuildRequires: git
 
 %description
@@ -110,6 +120,42 @@ mkdir -p %{buildroot}%{gpstatedir}/rcache
 %systemd_postun_with_restart gssproxy.service
 
 %changelog
+* Mon May 13 2019 Robbie Harwood <rharwood@redhat.com> - 0.8.0-14
+- Fix explicit NULL deref around encrypted token processing
+- Resolves: #1700539
+
+* Fri May 03 2019 Robbie Harwood <rharwood@redhat.com> - 0.8.0-13
+- Update NFS service name in systemd unit
+- Resolves: #1701820
+
+* Wed May 01 2019 Robbie Harwood <rharwood@redhat.com> - 0.8.0-12
+- Avoid uninitialized free when allocating buffers
+- Resolves: #1682281
+
+* Fri Mar 22 2019 Robbie Harwood <rharwood@redhat.com> - 0.8.0-11
+- Fix race condition around epoll and socket release
+- Resolves: #1690082
+
+* Fri Mar 22 2019 Robbie Harwood <rharwood@redhat.com> - 0.8.0-10
+- Add a safety timeout to epoll
+- Resolves: #1690082
+
+* Wed Mar 20 2019 Robbie Harwood <rharwood@redhat.com> - 0.8.0-9
+- Bump to re-run gating
+- Resolves: #1682281
+
+* Tue Mar 19 2019 Robbie Harwood <rharwood@redhat.com> - 0.8.0-8
+- Bump to re-run gating
+- Resolves: #1682281
+
+* Mon Mar 18 2019 Robbie Harwood <rharwood@redhat.com> - 0.8.0-7
+- Use pthread keys for thread local storage
+- Resolves: #1631564
+
+* Wed Mar 13 2019 Robbie Harwood <rharwood@redhat.com> - 0.8.0-6
+- Add gating tests
+- Resolves: #1682281
+
 * Fri Jul 13 2018 Fedora Release Engineering <releng@fedoraproject.org> - 0.8.0-5
 - Rebuilt for https://fedoraproject.org/wiki/Fedora_29_Mass_Rebuild
 
