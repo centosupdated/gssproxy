@@ -1,6 +1,6 @@
 Name:		gssproxy
 Version:	0.7.0
-Release:	26%{?dist}
+Release:	28%{?dist}
 Summary:	GSSAPI Proxy
 
 Group:		System Environment/Libraries
@@ -61,6 +61,8 @@ Patch43: Handle-gss_import_cred-failure-when-importing-gssx-c.patch
 Patch44: Include-length-when-using-krb5_c_decrypt.patch
 Patch45: Change-the-way-we-handle-encrypted-buffers.patch
 Patch46: Avoid-uninitialized-free-when-allocating-buffers.patch
+Patch47: Update-docs-to-reflect-actual-behavior-of-krb5_princ.patch
+Patch48: Fix-double-free-of-popt-context-when-querying-versio.patch
 
 ### Dependencies ###
 
@@ -153,6 +155,8 @@ A proxy for GSSAPI credential handling
 %patch44 -p2 -b .Include-length-when-using-krb5_c_decrypt
 %patch45 -p2 -b .Change-the-way-we-handle-encrypted-buffers
 %patch46 -p2 -b .Avoid-uninitialized-free-when-allocating-buffers
+%patch47 -p2 -b .Update-docs-to-reflect-actual-behavior-of-krb5_princ
+%patch48 -p2 -b .Fix-double-free-of-popt-context-when-querying-versio
 
 %build
 autoreconf -f -i
@@ -215,6 +219,14 @@ rm -rf -- "%{buildroot}"
 
 
 %changelog
+* Thu Sep 19 2019 Robbie Harwood <rharwood@redhat.com> 0.7.0-28
+- Fix double free of popt context when querying version
+- Resolves: #1752810
+
+* Mon Jul 22 2019 Robbie Harwood <rharwood@redhat.com> 0.7.0-27
+- Update docs to reflect actual behavior of krb5_principal
+- Resolves: #1553094
+
 * Wed May 01 2019 Robbie Harwood <rharwood@redhat.com> 0.7.0-26
 - Avoid uninitialized free when allocating buffers
 - Resolves: #1699331

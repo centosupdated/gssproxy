@@ -13,8 +13,8 @@ Merges: #172
 (cherry picked from commit 73b50c0b2799f0aed53337a6516b8e1a27279ebf)
 ---
  proxy/configure.ac   |   3 +
- proxy/src/gp_creds.c | 147 ++++++++++++++++++++++++++++++++-----------
- 2 files changed, 112 insertions(+), 38 deletions(-)
+ proxy/src/gp_creds.c | 145 ++++++++++++++++++++++++++++++++-----------
+ 2 files changed, 111 insertions(+), 37 deletions(-)
 
 diff --git a/proxy/configure.ac b/proxy/configure.ac
 index 63c0edf..c52dbb6 100644
@@ -74,8 +74,12 @@ index 171a724..95a1c48 100644
          goto done;
      }
  
-+    err = krb5_cc_get_config(context, ccache, NULL, "proxy_impersonator",
-+                             &config);
+-    /* if we find an impersonator entry we bail as that is not authorized,
+-     * if it were then gpcall->service->allow_const_deleg would have caused
+-     * the ealier check to return GSS_S_COMPLETE already */
+     err = krb5_cc_get_config(context, ccache, NULL, "proxy_impersonator",
+                              &config);
+-    if (!err) {
 +    if (err == 0) {
 +        *impersonator = strndup(config.data, config.length);
 +        if (!*impersonator) {
@@ -85,10 +89,14 @@ index 171a724..95a1c48 100644
 +            ret_min = 0;
 +            ret_maj = GSS_S_COMPLETE;
 +        }
-+        krb5_free_data_contents(context, &config);
+         krb5_free_data_contents(context, &config);
+-        ret_min = 0;
+-        ret_maj = GSS_S_UNAUTHORIZED;
+-    } else if (err != KRB5_CC_NOTFOUND) {
 +    } else {
-+        ret_min = err;
-+        ret_maj = GSS_S_FAILURE;
+         ret_min = err;
+         ret_maj = GSS_S_FAILURE;
+-    } else {
 +    }
 +
 +done:
@@ -178,22 +186,13 @@ index 171a724..95a1c48 100644
 +    ret_maj = get_impersonator_name(&ret_min, cred, &impersonator);
 +    if (ret_maj) goto done;
 +
-     /* if we find an impersonator entry we bail as that is not authorized,
-      * if it were then gpcall->service->allow_const_deleg would have caused
-      * the ealier check to return GSS_S_COMPLETE already */
--    err = krb5_cc_get_config(context, ccache, NULL, "proxy_impersonator",
--                             &config);
--    if (!err) {
--        krb5_free_data_contents(context, &config);
++    /* if we find an impersonator entry we bail as that is not authorized,
++     * if it were then gpcall->service->allow_const_deleg would have caused
++     * the ealier check to return GSS_S_COMPLETE already */
 +    if (impersonator != NULL) {
          ret_min = 0;
-         ret_maj = GSS_S_UNAUTHORIZED;
--    } else if (err != KRB5_CC_NOTFOUND) {
--        ret_min = err;
--        ret_maj = GSS_S_FAILURE;
--    } else {
--        ret_min = 0;
 -        ret_maj = GSS_S_COMPLETE;
++        ret_maj = GSS_S_UNAUTHORIZED;
      }
  
  done:
