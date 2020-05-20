@@ -1,6 +1,6 @@
 Name:		gssproxy
 Version:	0.7.0
-Release:	28%{?dist}
+Release:	29%{?dist}
 Summary:	GSSAPI Proxy
 
 Group:		System Environment/Libraries
@@ -63,6 +63,7 @@ Patch45: Change-the-way-we-handle-encrypted-buffers.patch
 Patch46: Avoid-uninitialized-free-when-allocating-buffers.patch
 Patch47: Update-docs-to-reflect-actual-behavior-of-krb5_princ.patch
 Patch48: Fix-double-free-of-popt-context-when-querying-versio.patch
+Patch49: Make-syslog-of-call-status-configurable.patch
 
 ### Dependencies ###
 
@@ -157,6 +158,7 @@ A proxy for GSSAPI credential handling
 %patch46 -p2 -b .Avoid-uninitialized-free-when-allocating-buffers
 %patch47 -p2 -b .Update-docs-to-reflect-actual-behavior-of-krb5_princ
 %patch48 -p2 -b .Fix-double-free-of-popt-context-when-querying-versio
+%patch49 -p2 -b .Make-syslog-of-call-status-configurable
 
 %build
 autoreconf -f -i
@@ -219,6 +221,10 @@ rm -rf -- "%{buildroot}"
 
 
 %changelog
+* Mon Apr 06 2020 Robbie Harwood <rharwood@redhat.com> 0.7.0-29
+- Make syslog of call status configurable
+- Resolves: #1373421
+
 * Thu Sep 19 2019 Robbie Harwood <rharwood@redhat.com> 0.7.0-28
 - Fix double free of popt context when querying version
 - Resolves: #1752810
