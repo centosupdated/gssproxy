@@ -1,7 +1,7 @@
 Name:		gssproxy
 
 Version:	0.8.0
-Release:	15%{?dist}
+Release:	16%{?dist}
 Summary:	GSSAPI Proxy
 
 Group:		System Environment/Libraries
@@ -27,6 +27,7 @@ Patch10: Include-length-when-using-krb5_c_decrypt.patch
 Patch11: Change-the-way-we-handle-encrypted-buffers.patch
 Patch12: Avoid-uninitialized-free-when-allocating-buffers.patch
 Patch13: Make-syslog-of-call-status-configurable.patch
+Patch14: Delay-gssproxy-start-until-after-network.target.patch
 
 ### Dependencies ###
 Requires: krb5-libs >= 1.12.0
@@ -121,6 +122,10 @@ mkdir -p %{buildroot}%{gpstatedir}/rcache
 %systemd_postun_with_restart gssproxy.service
 
 %changelog
+* Mon Apr 06 2020 Robbie Harwood <rharwood@redhat.com> - 0.8.0-16
+- Delay gssproxy start until after network.target
+- Resolves: #1780876
+
 * Thu Oct 31 2019 Robbie Harwood <rharwood@redhat.com> - 0.8.0-15
 - Make syslog of call status configurable
 - Resolves: #1759665
