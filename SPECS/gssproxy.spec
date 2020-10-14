@@ -1,7 +1,7 @@
 Name:		gssproxy
 
 Version:	0.8.0
-Release:	16%{?dist}
+Release:	17%{?dist}
 Summary:	GSSAPI Proxy
 
 Group:		System Environment/Libraries
@@ -28,6 +28,7 @@ Patch11: Change-the-way-we-handle-encrypted-buffers.patch
 Patch12: Avoid-uninitialized-free-when-allocating-buffers.patch
 Patch13: Make-syslog-of-call-status-configurable.patch
 Patch14: Delay-gssproxy-start-until-after-network.target.patch
+Patch15: Document-config-file-non-merging.patch
 
 ### Dependencies ###
 Requires: krb5-libs >= 1.12.0
@@ -122,6 +123,10 @@ mkdir -p %{buildroot}%{gpstatedir}/rcache
 %systemd_postun_with_restart gssproxy.service
 
 %changelog
+* Tue Oct 13 2020 Robbie Harwood <rharwood@redhat.com> - 0.8.0-17
+- Document config file non-merging
+- Resolves: #1838222
+
 * Mon Apr 06 2020 Robbie Harwood <rharwood@redhat.com> - 0.8.0-16
 - Delay gssproxy start until after network.target
 - Resolves: #1780876
