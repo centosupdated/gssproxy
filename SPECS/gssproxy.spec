@@ -1,7 +1,7 @@
 Name:		gssproxy
 
 Version:	0.8.0
-Release:	17%{?dist}
+Release:	18%{?dist}
 Summary:	GSSAPI Proxy
 
 Group:		System Environment/Libraries
@@ -29,6 +29,9 @@ Patch12: Avoid-uninitialized-free-when-allocating-buffers.patch
 Patch13: Make-syslog-of-call-status-configurable.patch
 Patch14: Delay-gssproxy-start-until-after-network.target.patch
 Patch15: Document-config-file-non-merging.patch
+Patch16: Initialize-our-epoll_event-structures.patch
+Patch17: Avoid-leak-of-special-mechs-in-gss_mech_interposer.patch
+Patch18: Fix-leak-of-mech-OID-in-gssi_inquire_context.patch
 
 ### Dependencies ###
 Requires: krb5-libs >= 1.12.0
@@ -123,6 +126,10 @@ mkdir -p %{buildroot}%{gpstatedir}/rcache
 %systemd_postun_with_restart gssproxy.service
 
 %changelog
+* Wed Oct 14 2020 Robbie Harwood <rharwood@redhat.com> - 0.8.0-18
+- Fix leak of mech OID in gssi_inquire_context()
+- Resolves: #1813200
+
 * Tue Oct 13 2020 Robbie Harwood <rharwood@redhat.com> - 0.8.0-17
 - Document config file non-merging
 - Resolves: #1838222
