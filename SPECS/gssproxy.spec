@@ -1,7 +1,7 @@
 Name:		gssproxy
 
 Version:	0.8.0
-Release:	18%{?dist}
+Release:	19%{?dist}
 Summary:	GSSAPI Proxy
 
 Group:		System Environment/Libraries
@@ -32,6 +32,16 @@ Patch15: Document-config-file-non-merging.patch
 Patch16: Initialize-our-epoll_event-structures.patch
 Patch17: Avoid-leak-of-special-mechs-in-gss_mech_interposer.patch
 Patch18: Fix-leak-of-mech-OID-in-gssi_inquire_context.patch
+Patch19: Expand-use-of-global-static-mechs-to-conform-to-SPI.patch
+Patch20: Correctly-size-loop-counter-in-gpp_special_available.patch
+Patch21: Initialize-interposed-mech-list-without-allocation.patch
+Patch22: Make-sure-to-free-also-the-remote-ctx-struct.patch
+Patch23: Use-the-correct-function-to-free-unused-creds.patch
+Patch24: Fix-leaks-in-our-test-suite-itself.patch
+Patch25: Always-free-ciphertext-data-in-gp_encrypt_buffer.patch
+Patch26: Return-static-oids-for-naming-functions.patch
+Patch27: Avoid-unnecessary-allocation-in-gpm_inquire_mechs_fo.patch
+Patch28: Use-static-OIDs-in-gss_inquire_context.patch
 
 ### Dependencies ###
 Requires: krb5-libs >= 1.12.0
@@ -126,6 +136,10 @@ mkdir -p %{buildroot}%{gpstatedir}/rcache
 %systemd_postun_with_restart gssproxy.service
 
 %changelog
+* Thu Oct 29 2020 Robbie Harwood <rharwood@redhat.com> - 0.8.0-19
+- More leak fixes
+- Resolves: #1813200
+
 * Wed Oct 14 2020 Robbie Harwood <rharwood@redhat.com> - 0.8.0-18
 - Fix leak of mech OID in gssi_inquire_context()
 - Resolves: #1813200
