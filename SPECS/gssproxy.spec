@@ -1,6 +1,6 @@
 Name:		gssproxy
 Version:	0.7.0
-Release:	29%{?dist}
+Release:	30%{?dist}
 Summary:	GSSAPI Proxy
 
 Group:		System Environment/Libraries
@@ -64,6 +64,7 @@ Patch46: Avoid-uninitialized-free-when-allocating-buffers.patch
 Patch47: Update-docs-to-reflect-actual-behavior-of-krb5_princ.patch
 Patch48: Fix-double-free-of-popt-context-when-querying-versio.patch
 Patch49: Make-syslog-of-call-status-configurable.patch
+Patch50: Always-free-ciphertext-data-in-gp_encrypt_buffer.patch
 
 ### Dependencies ###
 
@@ -159,6 +160,7 @@ A proxy for GSSAPI credential handling
 %patch47 -p2 -b .Update-docs-to-reflect-actual-behavior-of-krb5_princ
 %patch48 -p2 -b .Fix-double-free-of-popt-context-when-querying-versio
 %patch49 -p2 -b .Make-syslog-of-call-status-configurable
+%patch50 -p2 -b .Always-free-ciphertext-data-in-gp_encrypt_buffer
 
 %build
 autoreconf -f -i
@@ -221,6 +223,10 @@ rm -rf -- "%{buildroot}"
 
 
 %changelog
+* Mon May 17 2021 Robbie Harwood <rharwood@redhat.com> 0.7.0-30
+- Always free ciphertext data in gp_encrypt_buffer
+- Resolves: #1887438
+
 * Mon Apr 06 2020 Robbie Harwood <rharwood@redhat.com> 0.7.0-29
 - Make syslog of call status configurable
 - Resolves: #1373421
