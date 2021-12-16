@@ -1,7 +1,7 @@
 Name:		gssproxy
 
 Version:	0.8.0
-Release:	19%{?dist}
+Release:	20%{?dist}
 Summary:	GSSAPI Proxy
 
 Group:		System Environment/Libraries
@@ -42,6 +42,7 @@ Patch25: Always-free-ciphertext-data-in-gp_encrypt_buffer.patch
 Patch26: Return-static-oids-for-naming-functions.patch
 Patch27: Avoid-unnecessary-allocation-in-gpm_inquire_mechs_fo.patch
 Patch28: Use-static-OIDs-in-gss_inquire_context.patch
+Patch29: Add-an-option-for-minimum-lifetime.patch
 
 ### Dependencies ###
 Requires: krb5-libs >= 1.12.0
@@ -136,6 +137,10 @@ mkdir -p %{buildroot}%{gpstatedir}/rcache
 %systemd_postun_with_restart gssproxy.service
 
 %changelog
+* Wed Nov 17 2021 Antonio Torres <antorres@redhat.com> - 0.8.0-20
+- Add an option for minimum lifetime
+- Resolves: #1721331
+
 * Thu Oct 29 2020 Robbie Harwood <rharwood@redhat.com> - 0.8.0-19
 - More leak fixes
 - Resolves: #1813200
