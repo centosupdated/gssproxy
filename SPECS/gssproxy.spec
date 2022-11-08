@@ -1,7 +1,7 @@
 Name:		gssproxy
 
 Version:	0.8.0
-Release:	20%{?dist}
+Release:	21%{?dist}
 Summary:	GSSAPI Proxy
 
 Group:		System Environment/Libraries
@@ -43,6 +43,7 @@ Patch26: Return-static-oids-for-naming-functions.patch
 Patch27: Avoid-unnecessary-allocation-in-gpm_inquire_mechs_fo.patch
 Patch28: Use-static-OIDs-in-gss_inquire_context.patch
 Patch29: Add-an-option-for-minimum-lifetime.patch
+Patch30: Fix-handling-of-selinux-context-when-NULL.patch
 
 ### Dependencies ###
 Requires: krb5-libs >= 1.12.0
@@ -137,6 +138,10 @@ mkdir -p %{buildroot}%{gpstatedir}/rcache
 %systemd_postun_with_restart gssproxy.service
 
 %changelog
+* Mon Jul 04 2022 Julien Rische <jrische@redhat.com> - 0.8.0-21
+- Fix handling of selinux context when NULL
+- Resolves: rhbz#2061061
+
 * Wed Nov 17 2021 Antonio Torres <antorres@redhat.com> - 0.8.0-20
 - Add an option for minimum lifetime
 - Resolves: #1721331
