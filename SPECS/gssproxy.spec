@@ -1,7 +1,7 @@
 Name:		gssproxy
 
 Version:	0.8.4
-Release:	4%{?dist}
+Release:	5%{?dist}
 Summary:	GSSAPI Proxy
 
 License:	MIT
@@ -14,6 +14,7 @@ Source1:	rwtab
 %global gpstatedir %{_localstatedir}/lib/gssproxy
 
 ### Patches ###
+Patch0001: 0001-Add-an-option-for-minimum-lifetime.patch
 
 ### Dependencies ###
 Requires: krb5-libs >= 1.12.0
@@ -110,6 +111,12 @@ install -m644 %{SOURCE1} $RPM_BUILD_ROOT/%{_sysconfdir}/rwtab.d/gssproxy
 %systemd_postun_with_restart gssproxy.service
 
 %changelog
+* Mon Apr 03 2023 Julien Rische <jrische@redhat.com> - 0.8.4-5
+- Add an option for minimum lifetime
+- Resolves: rhbz#2184333
+- Remove unused patch files
+- Fix date typographical error in changelog
+
 * Mon Aug 09 2021 Mohan Boddu <mboddu@redhat.com>
 - Rebuilt for IMA sigs, glibc 2.34, aarch64 flags
   Related: rhbz#1991688
@@ -120,7 +127,7 @@ install -m644 %{SOURCE1} $RPM_BUILD_ROOT/%{_sysconfdir}/rwtab.d/gssproxy
 * Tue Jan 26 2021 Fedora Release Engineering <releng@fedoraproject.org> - 0.8.4-2
 - Rebuilt for https://fedoraproject.org/wiki/Fedora_34_Mass_Rebuild
 
-* Wed Jan 13 2020 Robbie Harwood <rharwood@redhat.com> - 0.8.4-1
+* Wed Jan 13 2021 Robbie Harwood <rharwood@redhat.com> - 0.8.4-1
 - New upstream release (0.8.4)
 
 * Thu Oct 29 2020 Robbie Harwood <rharwood@redhat.com> - 0.8.3-6
